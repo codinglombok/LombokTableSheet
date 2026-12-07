@@ -30,7 +30,7 @@ ports mechanically to other languages rather than being rewritten per platform.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6.svg?logo=typescript&logoColor=white)](#)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg?logo=node.js&logoColor=white)](#)
-[![Tests](https://img.shields.io/badge/tests-260%20pass-brightgreen.svg)](#)
+[![Tests](https://img.shields.io/badge/tests-285%20pass-brightgreen.svg)](#)
 [![Zero deps](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 [![Types](https://img.shields.io/badge/types-included-blue.svg)](#)
 [![ESM](https://img.shields.io/badge/output-ESM-blue.svg)](#)
@@ -71,11 +71,11 @@ ports mechanically to other languages rather than being rewritten per platform.
 
 ---
 
-## Status — v1.0.0
+## Status — v1.0.2
 
 | | |
 |---|---|
-| **TS/JS core** | 72 source files, ~4,600 lines · **260 tests passing** |
+| **TS/JS core** | 74 source files, ~5,300 lines · **285 tests passing** |
 | **Formula engine** | Pratt parser, no `eval` anywhere on the evaluation path |
 | **Codecs** | CSV · JSON · Markdown · XLSX · HTML · ZIP — all hand-written, no codec dependencies |
 | **i18n** | 30-locale flat UI catalog, plus a namespaced manager with pluralization for 6 languages |
@@ -134,6 +134,15 @@ const table = new LombokTable(document.getElementById('app')!, {
   template: 'report',
   locale: 'en-US',
 });
+```
+
+Locale-aware import (new in 1.0.2) — Indonesian Excel exports `1.234.567,89` as text with
+other parsers; here the locale drives number coercion, and master data can opt out:
+
+```ts
+const { workbook, warnings } = decodeCsv(csvText, { delimiter: ';', locale: 'id-ID' });
+// workbook cell: 1234567.89 (number)
+const literal = decodeCsv(csvText, { delimiter: ';', coercion: 'none' }); // master data stays verbatim
 ```
 
 ### Import / export
@@ -312,25 +321,33 @@ Both are optional `peerDependencies`; LombokTableSheet works standalone without 
 
 ## Documentation
 
+The standard documentation set lives in [`docs/`](./docs/README.md) — the index there is
+the single source of truth (vision & non-goals, architecture, UX design spec, roadmap
+with acceptance criteria, ADRs, tech debt, build/deploy, i18n, changelog).
+
 | Document | What's in it |
 |---|---|
-| [PROJECT_SUMMARY.md](./PROJECT_SUMMARY.md) | What exists, in numbers |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Design, data model, trade-offs, roadmap |
-| [USAGE.md](./USAGE.md) | Quick how-to (TS + PHP) |
-| [DETAILED_USAGE.md](./DETAILED_USAGE.md) | Exhaustive API reference, all ports |
-| [docs/PLUGIN_API.md](./docs/PLUGIN_API.md) | Plugin interfaces and hooks |
-| [docs/PLUGIN_DEV_GUIDE.md](./docs/PLUGIN_DEV_GUIDE.md) | Building a plugin, start to finish |
-| [docs/HOST_ENGINE.md](./docs/HOST_ENGINE.md) | How plugins, i18n and formulas wire together |
-| [SECURITY.md](./SECURITY.md) | Hardening record and disclosure process |
-| [WORKFLOWS.md](./WORKFLOWS.md) | Every CI workflow, and the ones deliberately not built |
-| [DEPLOYMENT.md](./DEPLOYMENT.md) | How to ship it |
+| [docs/README.md](./docs/README.md) | **Index of all standard docs (start here)** |
+| [docs/masterplan.md](./docs/masterplan.md) | Vision, target users, competitor comparison, non-goals |
+| [docs/architecture.md](./docs/architecture.md) | Core design, formula pipeline, codecs & coercion, ports |
+| [docs/design.md](./docs/design.md) | UX spec: markup anatomy, keyboard map, ARIA, RTL, cssHooks |
+| [docs/roadmap.md](./docs/roadmap.md) | Milestones with measurable acceptance criteria |
+| [docs/decision.md](./docs/decision.md) + [docs/adr/](./docs/adr/) | Architecture decision records |
+| [docs/tech_debt.md](./docs/tech_debt.md) | Known gaps, stated plainly, with impact & plan |
+| [docs/build-and-deployment.md](./docs/build-and-deployment.md) | Build, test, bundling, release flow |
+| [docs/i18n.md](./docs/i18n.md) | 30 locales, pluralization, contributing translations |
+| [docs/changelog.md](./docs/changelog.md) | Keep a Changelog + SemVer |
+| [USAGE.md](./USAGE.md) / [DETAILED_USAGE.md](./DETAILED_USAGE.md) | How-to and exhaustive API reference |
+| [docs/PLUGIN_API.md](./docs/PLUGIN_API.md) / [docs/PLUGIN_DEV_GUIDE.md](./docs/PLUGIN_DEV_GUIDE.md) / [docs/HOST_ENGINE.md](./docs/HOST_ENGINE.md) | Plugin spec, plugin guide, host wiring |
+| [SECURITY.md](./SECURITY.md) / [WORKFLOWS.md](./WORKFLOWS.md) / [DEPLOYMENT.md](./DEPLOYMENT.md) | Hardening record, CI inventory, shipping |
+| [PROJECT_SUMMARY.md](./PROJECT_SUMMARY.md) / [ARCHITECTURE.md](./ARCHITECTURE.md) | What exists in numbers; original design doc |
 
 ## Development
 
 ```bash
 npm install
 npm run typecheck   # tsc --noEmit
-npm test            # node --test — 260 tests
+npm test            # node --test — 285 tests
 npm run build       # emits dist/ (ESM + type declarations)
 ```
 

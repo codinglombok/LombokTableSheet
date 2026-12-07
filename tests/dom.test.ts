@@ -79,3 +79,56 @@ test('LombokTable accepts array-of-records data with inferred columns', () => {
     cleanup();
   }
 });
+
+test('LombokTable applies template metadata: borders, zebra, sticky header', () => {
+  const { window, cleanup } = installDom();
+  try {
+    const container = window.document.createElement('div');
+    const workbook = Workbook.fromRows([['k', 'v'], [1, 2]]);
+    new LombokTable(container, { workbook, template: 'report' });
+    const table = container.querySelector('table')!;
+    assert.ok(table.classList.contains('lts-table--horizontal'), 'report template borders modifier');
+    assert.ok(table.classList.contains('lts-table--zebra'), 'report template zebra modifier');
+    assert.ok(table.classList.contains('lts-table--sticky-header'), 'report template sticky header metadata is now consumed');
+    assert.ok(container.querySelector('thead'), 'header row lives in <thead>');
+    assert.ok(container.querySelector('tbody'), 'data rows live in <tbody>');
+    assert.equal(container.querySelector('th')?.getAttribute('scope'), 'col');
+  } finally {
+    cleanup();
+  }
+});
+
+test('LombokTable renders numeric cells with the numeric hook and error cells flagged', () => {
+  const { window, cleanup } = installDom();
+  try {
+    const container = window.document.createElement('div');
+    const workbook = Workbook.fromRows([['v'], [30], ['#DIV/0!']]);
+    new LombokTable(container, { workbook });
+    const bodyCells = container.querySelectorAll('tbody td');
+    const numCell = bodyCells[0]!;
+    assert.ok(numCell.classList.contains('lts-cell--num'), 'numbers carry lts-cell--num');
+    assert.equal(numCell.getAttribute('aria-colindex'), '1');
+    const errCell = bodyCells[1]!;
+    assert.ok(errCell.classList.contains('lts-cell--error'));
+    assert.equal(errCell.dataset.errorCode, '#DIV/0!');
+  } finally {
+    cleanup();
+  }
+});
+
+test('LombokTable density and injectStyles options', () => {
+  const { window, cleanup } = installDom();
+  try {
+    const container = window.document.createElement('div');
+    const workbook = Workbook.fromRows([['a'], [1]]);
+    new LombokTable(container, { workbook, density: 'compact' });
+    assert.ok(container.querySelector('table')!.classList.contains('lts-table--compact'));
+    assert.ok(window.document.getElementById('lts-default-styles'), 'default stylesheet injected once per document');
+
+    const container2 = window.document.createElement('div');
+    new LombokTable(container2, { workbook, injectStyles: false });
+    assert.equal(window.document.querySelectorAll('#lts-default-styles').length, 1, 'no duplicate injection');
+  } finally {
+    cleanup();
+  }
+});
