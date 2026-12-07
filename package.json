@@ -25,6 +25,30 @@
       "types": "./dist/vue.d.ts",
       "import": "./dist/vue.js"
     },
+    "./adapters/dom": {
+      "types": "./dist/adapters/dom.d.ts",
+      "import": "./dist/adapters/dom.js"
+    },
+    "./adapters/sheet": {
+      "types": "./dist/adapters/sheet.d.ts",
+      "import": "./dist/adapters/sheet.js"
+    },
+    "./formats/csv": {
+      "types": "./dist/formats/csv.d.ts",
+      "import": "./dist/formats/csv.js"
+    },
+    "./formats/json": {
+      "types": "./dist/formats/json.d.ts",
+      "import": "./dist/formats/json.js"
+    },
+    "./formats/html": {
+      "types": "./dist/formats/html.d.ts",
+      "import": "./dist/formats/html.js"
+    },
+    "./templates": {
+      "types": "./dist/templates/registry.d.ts",
+      "import": "./dist/templates/registry.js"
+    },
     "./plugins": {
       "types": "./dist/plugins/index.d.ts",
       "import": "./dist/plugins/index.js"

@@ -1,6 +1,7 @@
 import { Workbook, Sheet, CellValue } from '../core/model.js';
 import { ImportResult, ImportWarning } from './csv.js';
 import { utf8ByteLength } from '../core/bytes.js';
+import { coerceCell, CoercionMode } from './coerce.js';
 
 function stripTags(html: string): string {
   let result = '';
@@ -27,14 +28,9 @@ function decodeEntities(s: string): string {
     .replace(/&amp;/g, '&');
 }
 
-function coerce(raw: string): CellValue {
+function coerce(raw: string, locale: string, coercion?: CoercionMode, decimalSeparator?: string, thousandsSeparator?: string): CellValue {
   const trimmed = raw.trim();
-  if (trimmed === '') return null;
-  if (trimmed === 'true') return true;
-  if (trimmed === 'false') return false;
-  const n = Number(trimmed);
-  if (!Number.isNaN(n) && trimmed !== '') return n;
-  return trimmed;
+  return coerceCell(trimmed, { locale, mode: coercion, decimalSeparator, thousandsSeparator });
 }
 
 /**
@@ -106,7 +102,7 @@ const DEFAULT_MAX_INPUT_BYTES = 100 * 1024 * 1024; // 100MB
 const DEFAULT_MAX_ROWS = 100_000; // Safeguard against extracting huge tables
 const DEFAULT_MAX_COLS = 1_000;
 
-export function decodeHtml(html: string, opts: { sheetName?: string; locale?: string; maxInputBytes?: number } = {}): ImportResult {
+export function decodeHtml(html: string, opts: { sheetName?: string; locale?: string; maxInputBytes?: number; coercion?: CoercionMode; decimalSeparator?: string; thousandsSeparator?: string } = {}): ImportResult {
   const warnings: ImportWarning[] = [];
   const maxInputBytes = opts.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
   if (utf8ByteLength(html) > maxInputBytes) {
@@ -150,7 +146,7 @@ export function decodeHtml(html: string, opts: { sheetName?: string; locale?: st
           break;
         }
         cellCursor = cell.end;
-        cells.push(coerce(decodeEntities(stripTags(cell.inner))));
+        cells.push(coerce(decodeEntities(stripTags(cell.inner)), opts.locale ?? 'en-US', opts.coercion, opts.decimalSeparator, opts.thousandsSeparator));
       }
       rows.push(overflowed ? [] : cells);
     }
